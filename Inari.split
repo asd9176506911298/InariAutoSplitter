@@ -3,6 +3,25 @@ state Unity "Inari.exe" {
     gameManager: GameManager = GameManager.instance?.snapshot()?;
 }
 
+settings {
+    "Splits" {
+        /// Scene_Kanae_TutorialEnd_Dummy
+        "Tutorial" => splitTutorial key "split-tutorial": true,
+        /// Scene_Kanae_LvMidBoss_Dev
+        "Pre-Aki" => splitPreAki key "split-pre-aki": true,
+        /// Scene_KanaeRoom
+        "Aki" => splitAki key "split-aki": true,
+        /// Scene_Kanae_Lv012_Dev
+        "Kanae-1" => splitKanae1 key "split-kanae-1": true,
+        /// Scene_Kanae_Lv015_Dev
+        "Post-Fall" => splitPostFall key "split-post-fall": true,
+        /// Scene_Kanae_LvBoss_Dev
+        "Tower" => splitTower key "split-tower": true,
+        /// Scene_Ikane_DemoEnd
+        "Kanae-2" => splitKanae2 key "split-kanae-2": true,
+    }
+}
+
 enum PlayMode: i32 {
     GameMode = 0,
     MenuMode = 1,
@@ -39,32 +58,34 @@ image "Inari.Runtime" {
 }
 
 whileAttached {
-    /*
-    if old.activeScene.name != current.activeScene.name {
-        print(current.activeScene.name)
-    }
+    
+    // if old.activeScene.name != current.activeScene.name {
+    //     print(current.activeScene.name)
+    // }
     
     if old.gameManager.dataManager.outGameData.currentSceneName != current.gameManager.dataManager.outGameData.currentSceneName {
         print(current.gameManager.dataManager.outGameData.currentSceneName)
     }
 
-    if old.gameManager.playerStateMachine.playerInputController.isInputable != current.gameManager.playerStateMachine.playerInputController.isInputable {
-        print(current.gameManager.playerStateMachine.playerInputController.isInputable)
-    }
+    // if old.gameManager.playerStateMachine.playerInputController.isInputable != current.gameManager.playerStateMachine.playerInputController.isInputable {
+    //     print(current.gameManager.playerStateMachine.playerInputController.isInputable)
+    // }
 
-    if old.gameManager.playMode != current.gameManager.playMode {
-        print(current.gameManager.playMode)
-    }
+    // if old.gameManager.playMode != current.gameManager.playMode {
+    //     print(current.gameManager.playMode)
+    // }
 
-    if old.gameManager.sceneTranslationManager.isLoadingScene != current.gameManager.sceneTranslationManager.isLoadingScene {
-        print(current.gameManager.sceneTranslationManager.isLoadingScene)
-    }
-    */
+    // if old.gameManager.sceneTranslationManager.isLoadingScene != current.gameManager.sceneTranslationManager.isLoadingScene {
+    //     print(current.gameManager.sceneTranslationManager.isLoadingScene)
+    // }
 }
 
 start {
     if old.gameManager.playMode != current.gameManager.playMode
-        && current.gameManager.playMode == PlayMode.GameMode && old.gameManager.playerStateMachine.playerInputController.isInputable != current.gameManager.playerStateMachine.playerInputController.isInputable && current.gameManager.playerStateMachine.playerInputController.isInputable {
+        && current.gameManager.playMode == PlayMode.GameMode 
+        && old.gameManager.playerStateMachine.playerInputController.isInputable != current.gameManager.playerStateMachine.playerInputController.isInputable 
+        && current.gameManager.playerStateMachine.playerInputController.isInputable 
+        {
         print("Start Timer")
         return true;
     }
@@ -72,4 +93,19 @@ start {
 
 isLoading {
     return current.gameManager.sceneTranslationManager.isLoadingScene
+}
+
+split {
+    let scene = current.gameManager.dataManager.outGameData.currentSceneName
+
+    if old.gameManager.dataManager.outGameData.currentSceneName != scene
+        && ((scene == "Scene_Kanae_TutorialEnd_Dummy" && settings.splitTutorial)
+            || (scene == "Scene_Kanae_LvMidBoss_Dev" && settings.splitPreAki)
+            || (scene == "Scene_KanaeRoom" && settings.splitAki)
+            || (scene == "Scene_Kanae_Lv012_Dev" && settings.splitKanae1)
+            || (scene == "Scene_Kanae_Lv015_Dev" && settings.splitPostFall)
+            || (scene == "Scene_Kanae_LvBoss_Dev" && settings.splitTower)
+            || (scene == "Scene_Ikane_DemoEnd" && settings.splitKanae2)) {
+        return true
+    }
 }
