@@ -43,7 +43,7 @@ whileAttached {
     if old.activeScene.name != current.activeScene.name {
         print(current.activeScene.name)
     }
-
+    
     if old.gameManager.dataManager.outGameData.currentSceneName != current.gameManager.dataManager.outGameData.currentSceneName {
         print(current.gameManager.dataManager.outGameData.currentSceneName)
     }
@@ -60,13 +60,11 @@ whileAttached {
         print(current.gameManager.sceneTranslationManager.isLoadingScene)
     }
     */
-
-    
 }
 
 start {
     if old.gameManager.playMode != current.gameManager.playMode
-        && current.gameManager.playMode == PlayMode.GameMode && current.gameManager.playerStateMachine.playerInputController.isInputable {
+        && current.gameManager.playMode == PlayMode.GameMode && old.gameManager.playerStateMachine.playerInputController.isInputable != current.gameManager.playerStateMachine.playerInputController.isInputable && current.gameManager.playerStateMachine.playerInputController.isInputable {
         print("Start Timer")
         return true;
     }
