@@ -1,0 +1,77 @@
+state Unity "Inari.exe" {
+    activeScene = unity.scenes.active();
+    gameManager: GameManager = GameManager.instance?.snapshot()?;
+}
+
+enum PlayMode: i32 {
+    GameMode = 0,
+    MenuMode = 1,
+    CutSceneMode = 2,
+    InGameCutSceneMode = 3,
+    PauseMode = 4,
+    LoadingMode = 5,
+    ReStartMode = 6,
+    ShopMode = 7,
+    FreeCutSceneMode = 8,
+}
+image "Inari.Runtime" {
+    class GameManager {
+        static GameManager instance from "instance";
+        DataManager dataManager from "DataManager";
+        PlayerStateMachine playerStateMachine from "_playerStateMachine";
+        SceneTranslationManager sceneTranslationManager from "SceneTranslationManager";
+        PlayMode  playMode from "PlayMode";
+    }
+    class SceneTranslationManager {
+        bool isLoadingScene from "IsLoadingScene";
+    }
+    class DataManager {
+        OutGameData outGameData from "OutGameData";    }
+    class OutGameData {
+        String currentSceneName from "CurrentSceneName";
+    }
+    class PlayerStateMachine {
+        PlayerInputController playerInputController from "InputController";
+    }
+    class PlayerInputController {
+        bool isInputable from "isInputable";
+    }
+}
+
+whileAttached {
+    /*
+    if old.activeScene.name != current.activeScene.name {
+        print(current.activeScene.name)
+    }
+
+    if old.gameManager.dataManager.outGameData.currentSceneName != current.gameManager.dataManager.outGameData.currentSceneName {
+        print(current.gameManager.dataManager.outGameData.currentSceneName)
+    }
+
+    if old.gameManager.playerStateMachine.playerInputController.isInputable != current.gameManager.playerStateMachine.playerInputController.isInputable {
+        print(current.gameManager.playerStateMachine.playerInputController.isInputable)
+    }
+
+    if old.gameManager.playMode != current.gameManager.playMode {
+        print(current.gameManager.playMode)
+    }
+
+    if old.gameManager.sceneTranslationManager.isLoadingScene != current.gameManager.sceneTranslationManager.isLoadingScene {
+        print(current.gameManager.sceneTranslationManager.isLoadingScene)
+    }
+    */
+
+    
+}
+
+start {
+    if old.gameManager.playMode != current.gameManager.playMode
+        && current.gameManager.playMode == PlayMode.GameMode && current.gameManager.playerStateMachine.playerInputController.isInputable {
+        print("Start Timer")
+        return true;
+    }
+}
+
+isLoading {
+    return current.gameManager.sceneTranslationManager.isLoadingScene
+}
