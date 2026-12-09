@@ -17,8 +17,10 @@ settings {
         "Post-Fall" => splitPostFall key "split-post-fall": true,
         /// Scene_Kanae_LvBoss_Dev
         "Tower" => splitTower key "split-tower": true,
-        /// Scene_Ikane_DemoEnd
+        /// Boss Dead
         "Kanae-2" => splitKanae2 key "split-kanae-2": true,
+        /// Collect prism
+        "Collect-Prism" => splitPrism  key "split-prism": false,
     }
 }
 
@@ -39,6 +41,7 @@ image "Inari.Runtime" {
         DataManager dataManager from "DataManager";
         PlayerStateMachine playerStateMachine from "_playerStateMachine";
         SceneTranslationManager sceneTranslationManager from "SceneTranslationManager";
+        List<BossBlackboard> bosses from "_bosses";
         PlayMode  playMode from "PlayMode";
     }
     class SceneTranslationManager {
@@ -48,12 +51,16 @@ image "Inari.Runtime" {
         OutGameData outGameData from "OutGameData";    }
     class OutGameData {
         String currentSceneName from "CurrentSceneName";
+        Set<String>? pendingHiddenIds from "_pendingHiddenIds";
     }
     class PlayerStateMachine {
         PlayerInputController playerInputController from "InputController";
     }
     class PlayerInputController {
         bool isInputable from "isInputable";
+    }
+    class BossBlackboard {
+        bool isEnd from "<IsEnd>k__BackingField";
     }
 }
 
@@ -78,6 +85,13 @@ whileAttached {
     // if old.gameManager.sceneTranslationManager.isLoadingScene != current.gameManager.sceneTranslationManager.isLoadingScene {
     //     print(current.gameManager.sceneTranslationManager.isLoadingScene)
     // }
+
+    // if current.gameManager.bosses.length() > 0 && old.gameManager.bosses.length() > 0
+    //     && !old.gameManager.bosses[0].isEnd && current.gameManager.bosses[0].isEnd {
+    //     print("Boss dead")
+    // }
+
+    // print(current.gameManager.dataManager.outGameData.collectedHiddenIds.length());
 }
 
 start {
@@ -104,8 +118,23 @@ split {
             || (scene == "Scene_KanaeRoom" && settings.splitAki)
             || (scene == "Scene_Kanae_Lv012_Dev" && settings.splitKanae1)
             || (scene == "Scene_Kanae_Lv015_Dev" && settings.splitPostFall)
-            || (scene == "Scene_Kanae_LvBoss_Dev" && settings.splitTower)
-            || (scene == "Scene_Ikane_DemoEnd" && settings.splitKanae2)) {
+            || (scene == "Scene_Kanae_LvBoss_Dev" && settings.splitTower)) {
+        return true
+    }
+
+    if current.gameManager.bosses.length() > 0 && old.gameManager.bosses.length() > 0
+        && !old.gameManager.bosses[0].isEnd && current.gameManager.bosses[0].isEnd 
+        && scene == "Scene_Kanae_LvBoss_Dev"&& settings.splitKanae2{
+        print("Boss dead")
+        return true;
+    }
+
+    let newPending = current.gameManager.dataManager.outGameData.pendingHiddenIds
+    let oldPending = old.gameManager.dataManager.outGameData.pendingHiddenIds
+    if settings.splitPrism
+        && newPending is Some(n)
+        && n.length() > (if oldPending is Some(o) { o.length() } else { 0 }) {
+        print("Collected prism")
         return true
     }
 }
