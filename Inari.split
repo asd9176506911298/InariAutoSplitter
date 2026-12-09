@@ -1,3 +1,5 @@
+let kanae2Scene = "Scene_Kanae_LvBoss_Dev"
+
 state Unity "Inari.exe" {
     activeScene = unity.scenes.active();
     gameManager: GameManager = GameManager.instance?.snapshot()?;
@@ -41,8 +43,11 @@ image "Inari.Runtime" {
         DataManager dataManager from "DataManager";
         PlayerStateMachine playerStateMachine from "_playerStateMachine";
         SceneTranslationManager sceneTranslationManager from "SceneTranslationManager";
-        List<BossBlackboard> bosses from "_bosses";
         PlayMode  playMode from "PlayMode";
+        List<BossBlackboard?> bosses from "_bosses";
+    }
+    class BossBlackboard {
+        bool deathScreenCleared;
     }
     class SceneTranslationManager {
         bool isLoadingScene from "IsLoadingScene";
@@ -59,39 +64,22 @@ image "Inari.Runtime" {
     class PlayerInputController {
         bool isInputable from "isInputable";
     }
-    class BossBlackboard {
-        bool isEnd from "<IsEnd>k__BackingField";
-    }
 }
 
-whileAttached {
-    
-    // if old.activeScene.name != current.activeScene.name {
-    //     print(current.activeScene.name)
-    // }
-    
+fn hasDeathImpact(bosses: [BossBlackboard?]) -> bool {
+    for maybeBoss in bosses {
+        let boss = maybeBoss else continue;
+        if boss.deathScreenCleared {
+            return true;
+        }
+    }
+    return false;
+}
+
+whileAttached {    
     if old.gameManager.dataManager.outGameData.currentSceneName != current.gameManager.dataManager.outGameData.currentSceneName {
         print(current.gameManager.dataManager.outGameData.currentSceneName)
     }
-
-    // if old.gameManager.playerStateMachine.playerInputController.isInputable != current.gameManager.playerStateMachine.playerInputController.isInputable {
-    //     print(current.gameManager.playerStateMachine.playerInputController.isInputable)
-    // }
-
-    // if old.gameManager.playMode != current.gameManager.playMode {
-    //     print(current.gameManager.playMode)
-    // }
-
-    // if old.gameManager.sceneTranslationManager.isLoadingScene != current.gameManager.sceneTranslationManager.isLoadingScene {
-    //     print(current.gameManager.sceneTranslationManager.isLoadingScene)
-    // }
-
-    // if current.gameManager.bosses.length() > 0 && old.gameManager.bosses.length() > 0
-    //     && !old.gameManager.bosses[0].isEnd && current.gameManager.bosses[0].isEnd {
-    //     print("Boss dead")
-    // }
-
-    // print(current.gameManager.dataManager.outGameData.collectedHiddenIds.length());
 }
 
 start {
@@ -111,21 +99,25 @@ isLoading {
 
 split {
     let scene = current.gameManager.dataManager.outGameData.currentSceneName
+    let oldScene = old.gameManager.dataManager.outGameData.currentSceneName
 
-    if old.gameManager.dataManager.outGameData.currentSceneName != scene
+    if settings.splitKanae2
+        && scene == kanae2Scene
+        && oldScene == scene
+        && !hasDeathImpact(old.gameManager.bosses)
+        && hasDeathImpact(current.gameManager.bosses)
+    {
+        return true;
+    }
+
+    if oldScene != scene
         && ((scene == "Scene_Kanae_TutorialEnd_Dummy" && settings.splitTutorial)
             || (scene == "Scene_Kanae_LvMidBoss_Dev" && settings.splitPreAki)
             || (scene == "Scene_KanaeRoom" && settings.splitAki)
             || (scene == "Scene_Kanae_Lv012_Dev" && settings.splitKanae1)
             || (scene == "Scene_Kanae_Lv015_Dev" && settings.splitPostFall)
-            || (scene == "Scene_Kanae_LvBoss_Dev" && settings.splitTower)) {
-        return true
-    }
-
-    if current.gameManager.bosses.length() > 0 && old.gameManager.bosses.length() > 0
-        && !old.gameManager.bosses[0].isEnd && current.gameManager.bosses[0].isEnd 
-        && scene == "Scene_Kanae_LvBoss_Dev"&& settings.splitKanae2{
-        print("Boss dead")
+            || (scene == "Scene_Kanae_LvBoss_Dev" && settings.splitTower))
+    {
         return true;
     }
 
